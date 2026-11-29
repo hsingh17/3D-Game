@@ -31,25 +31,25 @@ public class InteractPromptUiManager : MonoBehaviour
 
     private void UpdateInteractPromptTextLabel(IInteractable interactable, Vector3 interactPosition)
     {
-        if (interactable != null)
-        {
-            string interactBinding = InputReader.Instance.InteractBinding;
-            interactPromptTextLabel.text = interactable is InteractableItem item
-                ? $"[{interactBinding}] Pick up {item.ItemInstance.ItemData.ItemName}"
-                : $"[{interactBinding}] Interact with {interactable}"; // TODO: Interactable name
-            interactPromptTextLabel.visible = true;
-
-            Vector3 screenPoint = RuntimePanelUtils.CameraTransformWorldToPanel(
-                interactPromptTextLabel.panel,
-                interactPosition,
-                mainCamera
-            );
-            interactPromptTextLabel.style.left = screenPoint.x;
-            interactPromptTextLabel.style.top = screenPoint.y;
-        }
-        else
+        if (interactable == null || interactPosition == null)
         {
             interactPromptTextLabel.visible = false;
+            return;
         }
+
+        string interactBinding = InputReader.Instance.InteractBinding;
+        interactPromptTextLabel.text = interactable is InteractableItem item
+            ? $"[{interactBinding}] Pick up {item.ItemInstance.ItemData.ItemName}"
+            : $"[{interactBinding}] Interact with {interactable}"; // TODO: Interactable name
+        interactPromptTextLabel.visible = true;
+
+        Vector3 screenPoint = RuntimePanelUtils.CameraTransformWorldToPanel(
+            interactPromptTextLabel.panel,
+            interactPosition,
+            mainCamera
+        );
+
+        interactPromptTextLabel.style.left = screenPoint.x;
+        interactPromptTextLabel.style.top = screenPoint.y;
     }
 }

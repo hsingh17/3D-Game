@@ -5,7 +5,8 @@ using UnityEngine.UIElements;
 [RequireComponent(typeof(PanelRenderer))]
 public class InventoryUiManager : MonoBehaviour
 {
-    private static readonly string inventoryHotbarContainerClassName = "inventory-hotbar-container";
+    private static readonly string inventoryHotbarSlotsContainerClassName =
+        "inventory-hotbar-slots-container";
     private static readonly string inventoryHotbarSlotClassName = "inventory-hotbar-slot";
     private static readonly string inventoryHotbarUnselectedSlotClassName =
         "inventory-hotbar-slot-unselected";
@@ -17,10 +18,14 @@ public class InventoryUiManager : MonoBehaviour
     private static readonly string inventoryHotbarSlotSpriteClassName =
         "inventory-hotbar-slot-sprite";
 
+    private static readonly string inventoryHotbarCurrentItemClassName =
+        "inventory-hotbar-current-item-name";
+
     private int maxHotbarSlots;
     private int maxItems;
     private int curSelectedHotbarSlot = 0;
     private List<VisualElement> hotbarSlots;
+    private Label hotbarCurrentItemLabel;
 
     private void OnEnable()
     {
@@ -28,7 +33,7 @@ public class InventoryUiManager : MonoBehaviour
         Inventory.OnStart += SetInventorySize;
         Inventory.OnAddItem += AddItemSpriteToHotbar;
         Inventory.OnRemoveItem += RemoveItemSpriteToHotbar;
-        Inventory.OnGetItem += HighlightInventorySlot;
+        Inventory.OnGetItem += OnSwapItem;
     }
 
     private void OnDisable()
@@ -37,18 +42,21 @@ public class InventoryUiManager : MonoBehaviour
         Inventory.OnStart -= SetInventorySize;
         Inventory.OnAddItem -= AddItemSpriteToHotbar;
         Inventory.OnRemoveItem -= RemoveItemSpriteToHotbar;
-        Inventory.OnGetItem -= HighlightInventorySlot;
+        Inventory.OnGetItem -= OnSwapItem;
     }
 
     private void OnUIReload(PanelRenderer pr, VisualElement root)
     {
         DrawHotbarSlots(root);
-        HighlightInventorySlot(null, curSelectedHotbarSlot);
+        OnSwapItem(null, curSelectedHotbarSlot);
+        SetHotbarCurrentItemLabel(root);
     }
 
     private void DrawHotbarSlots(VisualElement root)
     {
-        VisualElement hotbarContainer = root.Q<VisualElement>(inventoryHotbarContainerClassName);
+        VisualElement hotbarContainer = root.Q<VisualElement>(
+            inventoryHotbarSlotsContainerClassName
+        );
         hotbarSlots = new();
 
         for (int i = 0; i < maxHotbarSlots; i++)
@@ -68,6 +76,11 @@ public class InventoryUiManager : MonoBehaviour
         }
     }
 
+    private void SetHotbarCurrentItemLabel(VisualElement root)
+    {
+        hotbarCurrentItemLabel = root.Q<Label>(className: inventoryHotbarCurrentItemClassName);
+    }
+
     private void SetInventorySize(int maxItems, int maxHotbarSlots)
     {
         this.maxItems = maxItems;
@@ -76,13 +89,20 @@ public class InventoryUiManager : MonoBehaviour
 
     private void AddItemSpriteToHotbar(ItemInstance item, int idx)
     {
-        if (idx >= 0 && idx < hotbarSlots.Count)
+        if (idx < 0 || idx >= hotbarSlots.Count)
         {
-            VisualElement slot = hotbarSlots[idx];
-            Image image = new() { sprite = item.ItemData.ItemSprite };
-            slot.Add(image);
-            image.SendToBack();
-            image.AddToClassList(inventoryHotbarSlotSpriteClassName);
+            return;
+        }
+
+        VisualElement slot = hotbarSlots[idx];
+        Image image = new() { sprite = item.ItemData.ItemSprite };
+        slot.Add(image);
+        image.SendToBack();
+        image.AddToClassList(inventoryHotbarSlotSpriteClassName);
+
+        if (curSelectedHotbarSlot == idx && item != null)
+        {
+            ShowItemName(item);
         }
     }
 
@@ -96,7 +116,13 @@ public class InventoryUiManager : MonoBehaviour
         }
     }
 
-    private void HighlightInventorySlot(InteractableItem item, int idx)
+    private void OnSwapItem(InteractableItem item, int idx)
+    {
+        HighlightInventorySlot(idx);
+        ShowItemName(item != null ? item.ItemInstance : null);
+    }
+
+    private void HighlightInventorySlot(int idx)
     {
         if (idx >= 0 && idx < maxHotbarSlots)
         {
@@ -112,6 +138,17 @@ public class InventoryUiManager : MonoBehaviour
             hotbarSlots[idx].RemoveFromClassList(inventoryHotbarUnselectedSlotClassName);
             hotbarSlots[idx].AddToClassList(inventoryHotbarSelectedSlotClassName);
             curSelectedHotbarSlot = idx;
+        }
+    }
+
+    private void ShowItemName(ItemInstance item)
+    {
+        if (hotbarCurrentItemLabel != null && item != null)
+        {
+            hotbarCurrentItemLabel.name = item.ItemData.ItemName;
+            hotbarCurrentItemLabel.text = item.ItemData.ItemName;
+
+            // TODO: Maybe start coroutine to hide it after some time? But then how to deal with multiple switches?
         }
     }
 }
