@@ -8,6 +8,10 @@ public class InteractableItem : MonoBehaviour, IInteractable
     private Rigidbody rb;
 
     public bool IsInteractable { get; set; }
+    public InteractableData InteractableData
+    {
+        get => ItemInstance?.ItemData;
+    }
 
     private void Awake()
     {

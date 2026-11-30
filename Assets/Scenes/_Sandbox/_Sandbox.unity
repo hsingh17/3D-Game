@@ -667,6 +667,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 92e5f5af033a5e84f9b469861c305f72, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::InventoryUiManager
+  showItemNameDurationSec: 1
 --- !u!1 &1472418634
 GameObject:
   m_ObjectHideFlags: 0

@@ -1,3 +1,4 @@
+using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UIElements;
@@ -21,11 +22,14 @@ public class InventoryUiManager : MonoBehaviour
     private static readonly string inventoryHotbarCurrentItemClassName =
         "inventory-hotbar-current-item-name";
 
+    [SerializeField]
+    private float showItemNameDurationSec = 1f;
     private int maxHotbarSlots;
     private int maxItems;
     private int curSelectedHotbarSlot = 0;
     private List<VisualElement> hotbarSlots;
     private Label hotbarCurrentItemLabel;
+    private Coroutine curLabelCoroutine;
 
     private void OnEnable()
     {
@@ -124,31 +128,60 @@ public class InventoryUiManager : MonoBehaviour
 
     private void HighlightInventorySlot(int idx)
     {
-        if (idx >= 0 && idx < maxHotbarSlots)
+        if (idx < 0 || idx >= maxHotbarSlots)
         {
-            // Remove styling on the previously selected hotbar slot
-            if (curSelectedHotbarSlot >= 0 && curSelectedHotbarSlot < maxHotbarSlots)
-            {
-                hotbarSlots[curSelectedHotbarSlot]
-                    .RemoveFromClassList(inventoryHotbarSelectedSlotClassName);
-                hotbarSlots[curSelectedHotbarSlot]
-                    .AddToClassList(inventoryHotbarUnselectedSlotClassName);
-            }
-
-            hotbarSlots[idx].RemoveFromClassList(inventoryHotbarUnselectedSlotClassName);
-            hotbarSlots[idx].AddToClassList(inventoryHotbarSelectedSlotClassName);
-            curSelectedHotbarSlot = idx;
+            return;
         }
+
+        // Remove styling on the previously selected hotbar slot
+        if (curSelectedHotbarSlot >= 0 && curSelectedHotbarSlot < maxHotbarSlots)
+        {
+            hotbarSlots[curSelectedHotbarSlot]
+                .RemoveFromClassList(inventoryHotbarSelectedSlotClassName);
+            hotbarSlots[curSelectedHotbarSlot]
+                .AddToClassList(inventoryHotbarUnselectedSlotClassName);
+        }
+
+        hotbarSlots[idx].RemoveFromClassList(inventoryHotbarUnselectedSlotClassName);
+        hotbarSlots[idx].AddToClassList(inventoryHotbarSelectedSlotClassName);
+        curSelectedHotbarSlot = idx;
     }
 
     private void ShowItemName(ItemInstance item)
     {
-        if (hotbarCurrentItemLabel != null && item != null)
+        if (hotbarCurrentItemLabel == null)
         {
-            hotbarCurrentItemLabel.name = item.ItemData.ItemName;
-            hotbarCurrentItemLabel.text = item.ItemData.ItemName;
-
-            // TODO: Maybe start coroutine to hide it after some time? But then how to deal with multiple switches?
+            return;
         }
+
+        if (item == null)
+        {
+            hotbarCurrentItemLabel.visible = false;
+        }
+        else
+        {
+            hotbarCurrentItemLabel.name = item.ItemData.Name;
+            hotbarCurrentItemLabel.text = item.ItemData.Name;
+            hotbarCurrentItemLabel.visible = true;
+        }
+
+        // Stop any existing coroutine, because item was switched before the last one finished
+        if (curLabelCoroutine != null)
+        {
+            StopCoroutine(curLabelCoroutine);
+        }
+
+        // If the label is visible, start coroutine to hide the item name
+        if (hotbarCurrentItemLabel.visible)
+        {
+            curLabelCoroutine = StartCoroutine(HideItemName());
+        }
+    }
+
+    private IEnumerator HideItemName()
+    {
+        yield return new WaitForSeconds(showItemNameDurationSec);
+        hotbarCurrentItemLabel.visible = false;
+        curLabelCoroutine = null;
     }
 }

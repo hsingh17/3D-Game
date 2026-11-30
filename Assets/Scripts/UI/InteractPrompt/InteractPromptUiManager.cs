@@ -37,10 +37,11 @@ public class InteractPromptUiManager : MonoBehaviour
             return;
         }
 
-        string interactBinding = InputReader.Instance.InteractBinding;
-        interactPromptTextLabel.text = interactable is InteractableItem item
-            ? $"[{interactBinding}] Pick up {item.ItemInstance.ItemData.ItemName}"
-            : $"[{interactBinding}] Interact with {interactable}"; // TODO: Interactable name
+        interactPromptTextLabel.text =
+            $"[{InputReader.Instance.InteractBinding}] "
+            + $"{interactable.InteractableData.InteractPromptText} "
+            + $"{interactable.InteractableData.Name}";
+
         interactPromptTextLabel.visible = true;
 
         Vector3 screenPoint = RuntimePanelUtils.CameraTransformWorldToPanel(
