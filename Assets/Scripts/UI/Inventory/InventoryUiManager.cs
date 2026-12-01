@@ -9,18 +9,20 @@ public class InventoryUiManager : MonoBehaviour
     private static readonly string inventoryHotbarSlotsContainerClassName =
         "inventory-hotbar-slots-container";
     private static readonly string inventoryHotbarSlotClassName = "inventory-hotbar-slot";
-    private static readonly string inventoryHotbarUnselectedSlotClassName =
-        "inventory-hotbar-slot-unselected";
-    private static readonly string inventoryHotbarSelectedSlotClassName =
-        "inventory-hotbar-slot-selected";
+    private static readonly string inventoryHotbarUnselectedSlotClassName = "unselected";
+    private static readonly string inventoryHotbarSelectedSlotClassName = "selected";
     private static readonly string inventoryHotbarSlotNumberClassName =
         "inventory-hotbar-slot-number";
-
     private static readonly string inventoryHotbarSlotSpriteClassName =
         "inventory-hotbar-slot-sprite";
-
     private static readonly string inventoryHotbarCurrentItemClassName =
         "inventory-hotbar-current-item-name";
+    private static readonly string inventoryContainerClassName = "inventory-container";
+    private static readonly string inventoryExtendedContainerClassName =
+        "inventory-extended-container";
+    private static readonly string inventoryExtendedRowClassName = "inventory-extended-row";
+    private static readonly string inventoryOpenClassName = "open";
+    private static readonly string inventoryClosedClassName = "closed";
 
     [SerializeField]
     private float showItemNameDurationSec = 1f;
@@ -29,6 +31,8 @@ public class InventoryUiManager : MonoBehaviour
     private int curSelectedHotbarSlot = 0;
     private List<VisualElement> hotbarSlots;
     private Label hotbarCurrentItemLabel;
+    private VisualElement inventoryExtendedContainer;
+    private VisualElement inventoryContainer;
     private Coroutine curLabelCoroutine;
 
     private void OnEnable()
@@ -38,6 +42,7 @@ public class InventoryUiManager : MonoBehaviour
         Inventory.OnAddItem += AddItemSpriteToHotbar;
         Inventory.OnRemoveItem += RemoveItemSpriteToHotbar;
         Inventory.OnGetItem += OnSwapItem;
+        InputReader.OnToggleInventorEvent += ToggleExtendedInventory;
     }
 
     private void OnDisable()
@@ -47,13 +52,14 @@ public class InventoryUiManager : MonoBehaviour
         Inventory.OnAddItem -= AddItemSpriteToHotbar;
         Inventory.OnRemoveItem -= RemoveItemSpriteToHotbar;
         Inventory.OnGetItem -= OnSwapItem;
+        InputReader.OnToggleInventorEvent -= ToggleExtendedInventory;
     }
 
     private void OnUIReload(PanelRenderer pr, VisualElement root)
     {
         DrawHotbarSlots(root);
         OnSwapItem(null, curSelectedHotbarSlot);
-        SetHotbarCurrentItemLabel(root);
+        SetVisualElements(root);
     }
 
     private void DrawHotbarSlots(VisualElement root)
@@ -80,9 +86,13 @@ public class InventoryUiManager : MonoBehaviour
         }
     }
 
-    private void SetHotbarCurrentItemLabel(VisualElement root)
+    private void SetVisualElements(VisualElement root)
     {
         hotbarCurrentItemLabel = root.Q<Label>(className: inventoryHotbarCurrentItemClassName);
+        inventoryExtendedContainer = root.Q<VisualElement>(
+            className: inventoryExtendedContainerClassName
+        );
+        inventoryContainer = root.Q<VisualElement>(className: inventoryContainerClassName);
     }
 
     private void SetInventorySize(int maxItems, int maxHotbarSlots)
@@ -183,5 +193,30 @@ public class InventoryUiManager : MonoBehaviour
         yield return new WaitForSeconds(showItemNameDurationSec);
         hotbarCurrentItemLabel.visible = false;
         curLabelCoroutine = null;
+    }
+
+    private void ToggleExtendedInventory()
+    {
+        // TODO:
+        // - Show the items in inventory, probably need to have ref to inventoryuimanager in inventory -> then can drop callbacks
+        // - Dynamically render rows inside extended inventory container
+        // - Disable WASD movement -> probably have a flag inside playercontroller
+        // - Lock Camera -> flag inside cameracontroller
+        // - Add abililty to organize items in inventory by clicking and dragging
+        // - Add ability to throw out items from inventory by clicking outside inventory
+        inventoryExtendedContainer.visible = !inventoryExtendedContainer.visible;
+
+        if (inventoryExtendedContainer.visible)
+        {
+            inventoryContainer.RemoveFromClassList("closed");
+            inventoryContainer.AddToClassList("open");
+            CursorUtility.ShowCursor();
+        }
+        else
+        {
+            inventoryContainer.RemoveFromClassList("open");
+            inventoryContainer.AddToClassList("closed");
+            CursorUtility.HideCursor();
+        }
     }
 }

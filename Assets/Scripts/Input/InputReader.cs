@@ -9,8 +9,9 @@ public class InputReader : MonoBehaviour
     public static InputReader Instance;
     public static Action OnThrowStartEvent;
     public static Action<double> OnThrowReleaseEvent;
-    public static Action<int> OnItemSlotSelect;
-    public static Action<float> OnItemSlotScroll;
+    public static Action<int> OnItemSlotSelectEvent;
+    public static Action<float> OnItemSlotScrollEvent;
+    public static Action OnToggleInventorEvent;
 
     private InputAction moveAction;
     private InputAction jumpAction;
@@ -20,6 +21,7 @@ public class InputReader : MonoBehaviour
     private InputAction throwAction;
     private InputAction selectItemSlotAction;
     private InputAction scrollItemSlotAction;
+    private InputAction toggleInventoryAction;
     public Vector3 Move { get; private set; }
     public Vector2 Look { get; private set; }
     public float Sprint { get; private set; }
@@ -47,6 +49,7 @@ public class InputReader : MonoBehaviour
         throwAction = playerInput.actions["Throw"];
         selectItemSlotAction = playerInput.actions["SelectItemSlot"];
         scrollItemSlotAction = playerInput.actions["ScrollSlot"];
+        toggleInventoryAction = playerInput.actions["ToggleInventory"];
     }
 
     private void OnEnable()
@@ -55,6 +58,7 @@ public class InputReader : MonoBehaviour
         throwAction.canceled += EndThrow;
         selectItemSlotAction.performed += OnPerformSelectItemSlot;
         scrollItemSlotAction.performed += OnScrollItemSlot;
+        toggleInventoryAction.performed += OnToggleInventoryInput;
     }
 
     private void OnDisable()
@@ -63,6 +67,7 @@ public class InputReader : MonoBehaviour
         throwAction.canceled -= EndThrow;
         selectItemSlotAction.performed -= OnPerformSelectItemSlot;
         scrollItemSlotAction.performed -= OnScrollItemSlot;
+        toggleInventoryAction.performed -= OnToggleInventoryInput;
     }
 
     private void Update()
@@ -85,7 +90,7 @@ public class InputReader : MonoBehaviour
         float val = ctx.ReadValue<float>();
         if (val != 0)
         {
-            OnItemSlotScroll?.Invoke(val * -1);
+            OnItemSlotScrollEvent?.Invoke(val * -1);
         }
     }
 
@@ -93,9 +98,12 @@ public class InputReader : MonoBehaviour
     {
         if (int.TryParse(ctx.control.displayName, out int numKey))
         {
-            OnItemSlotSelect?.Invoke(MapToZeroBasedIdx(numKey));
+            OnItemSlotSelectEvent?.Invoke(MapToZeroBasedIdx(numKey));
         }
     }
+
+    private void OnToggleInventoryInput(InputAction.CallbackContext ctx) =>
+        OnToggleInventorEvent?.Invoke();
 
     private int MapToZeroBasedIdx(int numKey)
     {

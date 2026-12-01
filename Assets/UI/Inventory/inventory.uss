@@ -1,6 +1,44 @@
-.inventory-hotbar-container {
+.open {
+    background-color: rgba(1, 6, 10, 0.484);
+}
+
+.closed {
+    background-color: rgba(0, 0, 0, 0);
+}
+
+.unselected {
+    border-color: #000000;
+    border-width: 2px;
+}
+
+.selected {
+    border-color: #FFFFFF;
+    border-width: 7px;
+}
+
+.inventory-container {
     width: 100%;
     height: 100%;
+    flex-direction: column;
+}
+
+.inventory-extended-container {
+    width: 100%;
+    height: 100%;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    visibility: hidden;
+    margin-bottom: 50px;
+}
+
+.inventory-extended-row {
+    flex-direction: row;
+}
+
+.inventory-hotbar-container {
+    width: 100%;
+    height: 200px;
     margin-bottom: 20px;
     flex-direction: column;
     justify-content: flex-end;
@@ -22,7 +60,7 @@
     margin: 5px;
     border-radius: 10px;
     border-style: solid;
-    background-color: rgba(1, 6, 10, 0.437);
+    background-color: rgba(1, 6, 10, 0.6);
     display: flex;
     justify-content: center;
     align-items: center;
@@ -43,15 +81,6 @@
     scale: 0.75;
 }
 
-.inventory-hotbar-slot-unselected {
-    border-color: #000000;
-    border-width: 2px;
-}
-
-.inventory-hotbar-slot-selected {
-    border-color: #FFFFFF;
-    border-width: 7px;
-}
 
 .inventory-hotbar-current-item-name {
     font-size: 36px;

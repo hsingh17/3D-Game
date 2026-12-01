@@ -19,8 +19,8 @@ public class CameraController : MonoBehaviour
 
     private void Awake()
     {
+        CursorUtility.HideCursor();
         camera = GetComponent<Camera>();
-        HideCursor();
 
         // Cull out the 3rd person player model from FPS Camera view
         camera.cullingMask ^= thirdPersonModelLayer.value;
@@ -45,11 +45,5 @@ public class CameraController : MonoBehaviour
             curRotationEulerAngles.y,
             curRotationEulerAngles.z
         );
-    }
-
-    private void HideCursor()
-    {
-        Cursor.lockState = CursorLockMode.Locked;
-        Cursor.visible = false;
     }
 }

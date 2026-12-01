@@ -40,16 +40,16 @@ public class Hand : MonoBehaviour
     {
         InputReader.OnThrowStartEvent += StartThrow;
         InputReader.OnThrowReleaseEvent += Throw;
-        InputReader.OnItemSlotSelect += SwapItemInHandByIdx;
-        InputReader.OnItemSlotScroll += SwapItemInHandByDelta;
+        InputReader.OnItemSlotSelectEvent += SwapItemInHandByIdx;
+        InputReader.OnItemSlotScrollEvent += SwapItemInHandByDelta;
     }
 
     private void OnDisable()
     {
         InputReader.OnThrowStartEvent -= StartThrow;
         InputReader.OnThrowReleaseEvent -= Throw;
-        InputReader.OnItemSlotSelect -= SwapItemInHandByIdx;
-        InputReader.OnItemSlotScroll -= SwapItemInHandByDelta;
+        InputReader.OnItemSlotSelectEvent -= SwapItemInHandByIdx;
+        InputReader.OnItemSlotScrollEvent -= SwapItemInHandByDelta;
     }
 
     private void FixedUpdate()
