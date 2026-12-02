@@ -5,33 +5,6 @@
         src="project://database/Assets/UI/Inventory/inventory.uss?fileID=7433441132597879392&amp;guid=064d75dbb57f4fd478da56a8975c3459&amp;type=3#inventory-hotbar" />
     <ui:VisualElement name="inventory-container" class="inventory-container closed">
         <ui:VisualElement name="inventory-extended-container" class="inventory-extended-container">
-               <ui:VisualElement name="inventory-extended-row" class="inventory-extended-row">
-                    <ui:VisualElement class="inventory-hotbar-slot" />
-                    <ui:VisualElement class="inventory-hotbar-slot" />
-                    <ui:VisualElement class="inventory-hotbar-slot" />
-                    <ui:VisualElement class="inventory-hotbar-slot" />
-                    <ui:VisualElement class="inventory-hotbar-slot" />
-                    <ui:VisualElement class="inventory-hotbar-slot" />
-                    <ui:VisualElement class="inventory-hotbar-slot" />
-               </ui:VisualElement>
-                 <ui:VisualElement name="inventory-extended-row" class="inventory-extended-row">
-                    <ui:VisualElement class="inventory-hotbar-slot" />
-                    <ui:VisualElement class="inventory-hotbar-slot" />
-                    <ui:VisualElement class="inventory-hotbar-slot" />
-                    <ui:VisualElement class="inventory-hotbar-slot" />
-                    <ui:VisualElement class="inventory-hotbar-slot" />
-                    <ui:VisualElement class="inventory-hotbar-slot" />
-                    <ui:VisualElement class="inventory-hotbar-slot" />
-               </ui:VisualElement>
-                 <ui:VisualElement name="inventory-extended-row" class="inventory-extended-row">
-                    <ui:VisualElement class="inventory-hotbar-slot" />
-                    <ui:VisualElement class="inventory-hotbar-slot" />
-                    <ui:VisualElement class="inventory-hotbar-slot" />
-                    <ui:VisualElement class="inventory-hotbar-slot" />
-                    <ui:VisualElement class="inventory-hotbar-slot" />
-                    <ui:VisualElement class="inventory-hotbar-slot" />
-                    <ui:VisualElement class="inventory-hotbar-slot" />
-               </ui:VisualElement>
         </ui:VisualElement>
 
         <ui:VisualElement name="inventory-hotbar-container" class="inventory-hotbar-container">

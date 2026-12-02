@@ -11,7 +11,7 @@ public class InputReader : MonoBehaviour
     public static Action<double> OnThrowReleaseEvent;
     public static Action<int> OnItemSlotSelectEvent;
     public static Action<float> OnItemSlotScrollEvent;
-    public static Action OnToggleInventorEvent;
+    public static Action<bool> OnToggleInventoryEvent;
 
     private InputAction moveAction;
     private InputAction jumpAction;
@@ -36,6 +36,7 @@ public class InputReader : MonoBehaviour
                 InputBinding.DisplayStringOptions.DontIncludeInteractions
             );
     }
+    private bool openedInventory;
 
     private void Awake()
     {
@@ -50,6 +51,7 @@ public class InputReader : MonoBehaviour
         selectItemSlotAction = playerInput.actions["SelectItemSlot"];
         scrollItemSlotAction = playerInput.actions["ScrollSlot"];
         toggleInventoryAction = playerInput.actions["ToggleInventory"];
+        openedInventory = false;
     }
 
     private void OnEnable()
@@ -102,8 +104,11 @@ public class InputReader : MonoBehaviour
         }
     }
 
-    private void OnToggleInventoryInput(InputAction.CallbackContext ctx) =>
-        OnToggleInventorEvent?.Invoke();
+    private void OnToggleInventoryInput(InputAction.CallbackContext ctx)
+    {
+        openedInventory = !openedInventory;
+        OnToggleInventoryEvent?.Invoke(openedInventory);
+    }
 
     private int MapToZeroBasedIdx(int numKey)
     {

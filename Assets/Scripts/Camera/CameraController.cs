@@ -14,6 +14,9 @@ public class CameraController : MonoBehaviour
     [SerializeField]
     private LayerMask thirdPersonModelLayer;
 
+    [SerializeField]
+    private bool stopCamera;
+
     private Camera camera;
     private float pitch;
 
@@ -26,16 +29,29 @@ public class CameraController : MonoBehaviour
         camera.cullingMask ^= thirdPersonModelLayer.value;
     }
 
+    private void OnEnable()
+    {
+        InputReader.OnToggleInventoryEvent += ToggleCameraControl;
+    }
+
+    private void OnDisable()
+    {
+        InputReader.OnToggleInventoryEvent -= ToggleCameraControl;
+    }
+
     private void FixedUpdate()
     {
-        RotateCamera();
+        if (!stopCamera)
+        {
+            RotateCamera();
+        }
     }
 
     private void RotateCamera()
     {
         Vector3 curRotationEulerAngles = camera.transform.rotation.eulerAngles;
         pitch = Mathf.Clamp(
-            pitch + (-InputReader.Instance.Look.y * GameSettings.Instance().Sensitivity.y),
+            pitch + (-InputReader.Instance.Look.y * GameSettings.Instance.Sensitivity.y),
             pitchMin,
             pitchMax
         );
@@ -46,4 +62,6 @@ public class CameraController : MonoBehaviour
             curRotationEulerAngles.z
         );
     }
+
+    private void ToggleCameraControl(bool openedInventory) => stopCamera = openedInventory;
 }

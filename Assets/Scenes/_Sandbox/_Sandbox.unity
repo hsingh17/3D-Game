@@ -668,6 +668,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::InventoryUiManager
   showItemNameDurationSec: 1
+  maxInventoryRowSlots: 5
 --- !u!1 &1472418634
 GameObject:
   m_ObjectHideFlags: 0

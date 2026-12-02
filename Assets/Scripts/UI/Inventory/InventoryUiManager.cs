@@ -1,5 +1,7 @@
+using System;
 using System.Collections;
 using System.Collections.Generic;
+using Unity.VisualScripting;
 using UnityEngine;
 using UnityEngine.UIElements;
 
@@ -26,6 +28,10 @@ public class InventoryUiManager : MonoBehaviour
 
     [SerializeField]
     private float showItemNameDurationSec = 1f;
+
+    [SerializeField]
+    private int maxInventoryRowSlots;
+
     private int maxHotbarSlots;
     private int maxItems;
     private int curSelectedHotbarSlot = 0;
@@ -42,7 +48,7 @@ public class InventoryUiManager : MonoBehaviour
         Inventory.OnAddItem += AddItemSpriteToHotbar;
         Inventory.OnRemoveItem += RemoveItemSpriteToHotbar;
         Inventory.OnGetItem += OnSwapItem;
-        InputReader.OnToggleInventorEvent += ToggleExtendedInventory;
+        InputReader.OnToggleInventoryEvent += ToggleExtendedInventory;
     }
 
     private void OnDisable()
@@ -52,7 +58,7 @@ public class InventoryUiManager : MonoBehaviour
         Inventory.OnAddItem -= AddItemSpriteToHotbar;
         Inventory.OnRemoveItem -= RemoveItemSpriteToHotbar;
         Inventory.OnGetItem -= OnSwapItem;
-        InputReader.OnToggleInventorEvent -= ToggleExtendedInventory;
+        InputReader.OnToggleInventoryEvent -= ToggleExtendedInventory;
     }
 
     private void OnUIReload(PanelRenderer pr, VisualElement root)
@@ -60,6 +66,7 @@ public class InventoryUiManager : MonoBehaviour
         DrawHotbarSlots(root);
         OnSwapItem(null, curSelectedHotbarSlot);
         SetVisualElements(root);
+        AddExtendedInventorySlots();
     }
 
     private void DrawHotbarSlots(VisualElement root)
@@ -195,28 +202,65 @@ public class InventoryUiManager : MonoBehaviour
         curLabelCoroutine = null;
     }
 
-    private void ToggleExtendedInventory()
+    private void ToggleExtendedInventory(bool openedInventory)
     {
         // TODO:
-        // - Show the items in inventory, probably need to have ref to inventoryuimanager in inventory -> then can drop callbacks
         // - Dynamically render rows inside extended inventory container
-        // - Disable WASD movement -> probably have a flag inside playercontroller
-        // - Lock Camera -> flag inside cameracontroller
+        // - Show the items in inventory, probably need to have ref to inventoryuimanager in inventory -> then can drop callbacks
         // - Add abililty to organize items in inventory by clicking and dragging
         // - Add ability to throw out items from inventory by clicking outside inventory
-        inventoryExtendedContainer.visible = !inventoryExtendedContainer.visible;
+        inventoryExtendedContainer.visible = openedInventory;
 
-        if (inventoryExtendedContainer.visible)
+        if (openedInventory)
         {
-            inventoryContainer.RemoveFromClassList("closed");
-            inventoryContainer.AddToClassList("open");
-            CursorUtility.ShowCursor();
+            OpenInventory();
         }
         else
         {
-            inventoryContainer.RemoveFromClassList("open");
-            inventoryContainer.AddToClassList("closed");
-            CursorUtility.HideCursor();
+            CloseInventory();
+        }
+    }
+
+    private void OpenInventory()
+    {
+        inventoryContainer.RemoveFromClassList("closed");
+        inventoryContainer.AddToClassList("open");
+        CursorUtility.ShowCursor();
+        // TODO: Add sprites to the extended inventory slots
+    }
+
+    private void CloseInventory()
+    {
+        inventoryContainer.RemoveFromClassList("open");
+        inventoryContainer.AddToClassList("closed");
+        CursorUtility.HideCursor();
+    }
+
+    private void AddExtendedInventorySlots()
+    {
+        for (
+            int i = 0;
+            i < Math.Ceiling((decimal)maxItems - maxHotbarSlots / maxInventoryRowSlots);
+            i++
+        )
+        {
+            VisualElement row = new();
+            row.AddToClassList(inventoryExtendedRowClassName);
+            inventoryExtendedContainer.Add(row);
+        }
+
+        int N = maxItems - maxHotbarSlots;
+        foreach (VisualElement row in inventoryExtendedContainer.Children())
+        {
+            int i = 0;
+            for (; i < Math.Min(N, maxInventoryRowSlots); i++)
+            {
+                VisualElement slot = new();
+                slot.AddToClassList(inventoryHotbarSlotClassName);
+                row.Add(slot);
+            }
+
+            N -= i;
         }
     }
 }

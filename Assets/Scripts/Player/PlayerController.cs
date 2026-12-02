@@ -61,6 +61,9 @@ public class PlayerController : MonoBehaviour
     [Range(0f, 5f)]
     private float slopeCastPadding;
 
+    [SerializeField]
+    private bool stopMovement;
+
     private PlayerStamina playerStamina;
     private CapsuleCollider collider;
     private Rigidbody rb;
@@ -80,17 +83,33 @@ public class PlayerController : MonoBehaviour
         IsGrounded = true;
     }
 
+    private void OnEnable()
+    {
+        InputReader.OnToggleInventoryEvent += ToggleMovement;
+    }
+
+    private void OnDisable()
+    {
+        InputReader.OnToggleInventoryEvent -= ToggleMovement;
+    }
+
     private void Update()
     {
-        UpdateStamina();
+        if (!stopMovement)
+        {
+            UpdateStamina();
+        }
     }
 
     private void FixedUpdate()
     {
         CheckGrounded();
-        Look();
-        Move();
-        Jump();
+        if (!stopMovement)
+        {
+            Look();
+            Move();
+            Jump();
+        }
         ApplyGravity();
     }
 
@@ -170,7 +189,7 @@ public class PlayerController : MonoBehaviour
         rb.rotation = Quaternion.Euler(
             curRotationEulerAngles.x,
             curRotationEulerAngles.y
-                + (InputReader.Instance.Look.x * GameSettings.Instance().Sensitivity.x),
+                + (InputReader.Instance.Look.x * GameSettings.Instance.Sensitivity.x),
             curRotationEulerAngles.z
         );
     }
@@ -208,6 +227,8 @@ public class PlayerController : MonoBehaviour
         float angle = Vector3.Angle(Vector3.up, slopeHit.normal);
         return onSlope && angle != 0 && angle <= maxSlopeAngle;
     }
+
+    private void ToggleMovement(bool openedInventory) => stopMovement = openedInventory;
 
     public bool IsWalkingForward() =>
         (!IsSprinting()) && InputReader.Instance.Move.z > 0 && IsGrounded;

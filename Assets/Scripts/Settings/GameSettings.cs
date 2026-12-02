@@ -23,15 +23,10 @@ public class GameSettings : MonoBehaviour
         set { sensitivity = value; }
     }
 
-    private static GameSettings instance;
+    public static GameSettings Instance;
 
     private void Awake()
     {
-        instance = instance != null ? instance : this;
-    }
-
-    public static GameSettings Instance()
-    {
-        return instance;
+        Instance = Instance != null ? Instance : this;
     }
 }
